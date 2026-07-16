@@ -1,0 +1,73 @@
+name: build static libmpv sdk
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mingw:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            wine: wine64
+          - arch: i686
+            wine: wine32
+    env:
+      TARGET: ${{ matrix.arch }}-w64-mingw32
+      RUST_TARGET: ${{ matrix.arch }}-pc-windows-gnu
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 500M
+      DOWNLOAD_CACHE: ${{ github.workspace }}/.ccache/downloads
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: static-libmpv-${{ env.TARGET }}-${{ github.run_id }}
+          restore-keys: |
+            static-libmpv-${{ env.TARGET }}-
+
+      - name: Install build dependencies
+        run: |
+          rustup target add "$RUST_TARGET"
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            autoconf automake ccache cmake g++-mingw-w64 gcc-multilib \
+            libtool make nasm ninja-build pkgconf python3-pip \
+            "$WINE_PACKAGE" wine
+          python -m pip install meson
+        env:
+          WINE_PACKAGE: ${{ matrix.wine }}
+
+      - name: Build SDK
+        id: build
+        run: ./build-mingw.sh
+
+      - name: Print Meson log
+        if: failure() && steps.build.outcome == 'failure'
+        run: |
+          if [ -f mingw_build/meson-logs/meson-log.txt ]; then
+            cat mingw_build/meson-logs/meson-log.txt
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libmpv-static-${{ matrix.arch }}
+          path: artifact/
+          if-no-files-found: error

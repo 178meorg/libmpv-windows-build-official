@@ -1,0 +1,25 @@
+/.ccache/
+/artifact/
+/mingw_build/
+/mingw_prefix/
+
+# Downloaded dependency source/build trees and archives.
+/AMF-headers-*/
+/LuaJIT/
+/SPIRV-Cross/
+/curl-*/
+/dav1d/
+/ffmpeg/
+/freetype-*/
+/fribidi-*/
+/harfbuzz-*/
+/lcms2/
+/libass/
+/libiconv-*/
+/libplacebo/
+/mpv/
+/nv-codec-headers/
+/shaderc/
+/subrandr/
+/zlib-ng-*/
+/*.tar.*
