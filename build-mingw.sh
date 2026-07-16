@@ -30,6 +30,19 @@ for command in pkg-config git wget meson ninja cmake nasm make ccache python3 \
     fi
 done
 
+# Meson resolves MinGW import libs through the pkg-config sysroot during mpv's
+# link setup, so keep $prefix_dir/usr/$TARGET/... mapped to the system sysroot.
+mingw_sysroot="/usr/$TARGET"
+if [ ! -d "$mingw_sysroot" ]; then
+    echo "Error: MinGW sysroot $mingw_sysroot was not found" >&2
+    exit 1
+fi
+if [ -e "$prefix_dir/$TARGET" ] && [ ! -L "$prefix_dir/$TARGET" ]; then
+    echo "Error: $prefix_dir/$TARGET exists but is not a symlink" >&2
+    exit 1
+fi
+ln -snf "$mingw_sysroot" "$prefix_dir/$TARGET"
+
 # -posix is Ubuntu's variant with pthreads support
 export CC=$TARGET-gcc-posix
 export AS=$TARGET-gcc-posix
