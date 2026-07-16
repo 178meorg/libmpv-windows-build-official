@@ -509,7 +509,7 @@ mpv_args=(
     -Dmujs:werror=false
     -Dmujs:default_library=static
     -Dlua=luajit
-    -D{shaderc,spirv-cross,d3d11,javascript,libcurl}=enabled
+    -D{shaderc,spirv-cross,d3d11,javascript,curl}=enabled
     -Dvulkan=disabled
 )
 meson setup "$build" "$mpv_source_dir" "${mpv_args[@]}"
