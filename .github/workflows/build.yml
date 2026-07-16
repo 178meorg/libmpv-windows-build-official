@@ -16,17 +16,9 @@ concurrency:
 jobs:
   mingw:
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: x86_64
-            wine: wine64
-          - arch: i686
-            wine: wine32
     env:
-      TARGET: ${{ matrix.arch }}-w64-mingw32
-      RUST_TARGET: ${{ matrix.arch }}-pc-windows-gnu
+      TARGET: x86_64-w64-mingw32
+      RUST_TARGET: x86_64-pc-windows-gnu
       CCACHE_BASEDIR: ${{ github.workspace }}
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 500M
@@ -45,15 +37,12 @@ jobs:
       - name: Install build dependencies
         run: |
           rustup target add "$RUST_TARGET"
-          sudo dpkg --add-architecture i386
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y \
-            autoconf automake ccache cmake g++-mingw-w64 gcc-multilib \
+            autoconf automake ccache cmake g++-mingw-w64 \
             libtool make nasm ninja-build pkgconf python3-pip \
-            "$WINE_PACKAGE" wine
+            wine64 wine
           python -m pip install meson
-        env:
-          WINE_PACKAGE: ${{ matrix.wine }}
 
       - name: Build SDK
         id: build
@@ -68,6 +57,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: libmpv-static-${{ matrix.arch }}
+          name: libmpv-static-x86_64
           path: artifact/
           if-no-files-found: error

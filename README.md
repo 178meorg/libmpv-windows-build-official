@@ -22,8 +22,8 @@ Windows 系统 DLL。由于 Vulkan Loader 在 Windows 上不支持官方静态�
 
 ## GitHub Actions
 
-推送后，`.github/workflows/build.yml` 会分别生成 x86_64 和 i686 两个 artifact。
-也可以在 Actions 页面手动运行。
+推送后，`.github/workflows/build.yml` 会生成 x86_64 artifact。也可以在
+Actions 页面手动运行。
 
 ## 本地构建
 
@@ -32,14 +32,6 @@ Windows 系统 DLL。由于 Vulkan Loader 在 Windows 上不支持官方静态�
 ```bash
 export TARGET=x86_64-w64-mingw32
 export RUST_TARGET=x86_64-pc-windows-gnu
-./build-mingw.sh
-```
-
-i686 使用：
-
-```bash
-export TARGET=i686-w64-mingw32
-export RUST_TARGET=i686-pc-windows-gnu
 ./build-mingw.sh
 ```
 
